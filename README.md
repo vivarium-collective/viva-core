@@ -47,6 +47,8 @@ installable at every step.
 - `viva_core.study_derivations` — study-derived fields (needs `viva-workspace`).
 - `viva_core.investigation_members`, `run_log`, `environments`, `scaffold_yaml` —
   investigation membership, run logging, environment records, scaffold YAML shapes.
+- `viva_core.workspace_paths` (viva-workspace-backed layout resolver), `_root` (workspace-root
+  accessor), `run_store` (run-store path/kind), `study_ontology` (status×verdict derivation).
 
 ## Develop
 

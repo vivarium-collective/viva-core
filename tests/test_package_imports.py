@@ -11,6 +11,8 @@ MIGRATED = [
     "errors", "agents0", "refusal", "path_safety",
     "result_fingerprint", "study_derivations", "investigation_members", "run_log",
     "environments", "scaffold_yaml",
+    # E1c batch 1 — foundational domain modules
+    "workspace_paths", "_root", "run_store", "study_ontology",
 ]
 
 
