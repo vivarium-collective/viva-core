@@ -38,6 +38,11 @@ installable at every step.
 - `viva_core.env_fingerprint` — the simulator-environment fingerprint (`compute_env` /
   `env_id`) that stamps and compares saved runs for reproducibility.
 - `viva_core.curated_modules` — the curated-module registry.
+- `viva_core.errors` — the `APIError` family.
+- `viva_core.agents0` — composite store-nesting helper.
+- `viva_core.refusal` — the refusal/decline record.
+- `viva_core.path_safety` — the workspace-containment guard (`plain_name`,
+  `resolve_inside`) that keeps request-derived names + file refs inside the workspace.
 
 ## Develop
 
