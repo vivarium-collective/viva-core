@@ -16,6 +16,10 @@ MIGRATED = [
     # E1c batch 2 — self-contained domain util/migration/helper modules
     "json_serialize", "spec_migration", "spec_norm", "field_migrate", "study_migrate",
     "run_commands", "param_enforcement", "capabilities", "runs_index", "study_kind",
+    # E1c batch 3 — more self-contained domain modules
+    "active_workspace", "chain_derivation", "composite_audit", "composite_recipes",
+    "cycle_cache", "ensemble_config", "git_io", "html_render", "install_errors",
+    "node_store", "plan_board", "plotly_cdn", "proc_group", "references_fetch", "run_environment",
 ]
 
 
