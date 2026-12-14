@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "viva-core"
-version = "0.0.6"
+version = "0.0.7"
 description = "The lean, reusable Vivarium domain + MCP connector core — shared by vivarium-workbench, viva-mcp, and other front-ends."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,6 +20,11 @@ keywords = ["vivarium", "process-bigraph", "bigraph-schema", "mcp", "systems-bio
 dependencies = [
     "pyyaml",  # yaml_io
     "viva-workspace>=0.2.0",  # study_derivations
+    # Framework + engine (the cut-line): viva-core projects the type system and hosts
+    # discovery-dependent domain modules (gate_rigor, readout_validation, discovery_surface…).
+    "bigraph-schema>=1.9.1",
+    "process-bigraph>=1.11.0",
+    "viva-discovery-engine>=0.9.8,<0.10",
 ]
 
 [project.optional-dependencies]

@@ -24,6 +24,9 @@ MIGRATED = [
     "analysis_provider", "analysis_tools_simularium", "ephemeral_study", "remote_study_map",
     "session_registry", "staging", "structured_resources",
     "suggest_requests", "user_state", "workspace_walk", "workspace_yaml",
+    # Dep batch — needs the framework deps (discovery-engine / bigraph-schema / process-bigraph)
+    "gate_rigor", "study_seed", "readout_validation", "imports",
+    "cycle_proposals_compat", "discovery_surface",
 ]
 
 
