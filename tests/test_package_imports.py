@@ -13,6 +13,9 @@ MIGRATED = [
     "environments", "scaffold_yaml",
     # E1c batch 1 — foundational domain modules
     "workspace_paths", "_root", "run_store", "study_ontology",
+    # E1c batch 2 — self-contained domain util/migration/helper modules
+    "json_serialize", "spec_migration", "spec_norm", "field_migrate", "study_migrate",
+    "run_commands", "param_enforcement", "capabilities", "runs_index", "study_kind",
 ]
 
 

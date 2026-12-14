@@ -49,6 +49,9 @@ installable at every step.
   investigation membership, run logging, environment records, scaffold YAML shapes.
 - `viva_core.workspace_paths` (viva-workspace-backed layout resolver), `_root` (workspace-root
   accessor), `run_store` (run-store path/kind), `study_ontology` (status×verdict derivation).
+- `viva_core.json_serialize`, `spec_migration`, `spec_norm`, `field_migrate`, `study_migrate`,
+  `run_commands`, `param_enforcement`, `capabilities`, `runs_index`, `study_kind` — domain
+  serialization, schema migration/normalization, run-command + capability + run-index helpers.
 
 ## Develop
 
