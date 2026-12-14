@@ -28,7 +28,7 @@ MIGRATED = [
     "gate_rigor", "study_seed", "readout_validation", "imports",
     "cycle_proposals_compat", "discovery_surface",
     # E1c phase 2 — executor-seam tier (modules freed by the executor seam move here)
-    "frozen",
+    "frozen", "registry_config",
 ]
 
 
