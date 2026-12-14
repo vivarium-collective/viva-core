@@ -22,7 +22,7 @@ MIGRATED = [
     "node_store", "plan_board", "plotly_cdn", "proc_group", "references_fetch", "run_environment",
     # E1c batch 4 — final self-contained domain modules
     "analysis_provider", "analysis_tools_simularium", "ephemeral_study", "remote_study_map",
-    "server_version", "session_registry", "staging", "structured_resources",
+    "session_registry", "staging", "structured_resources",
     "suggest_requests", "user_state", "workspace_walk", "workspace_yaml",
 ]
 
