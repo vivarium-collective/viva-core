@@ -12,5 +12,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv pip install --system -e '.[dev]'
-      - run: pytest -q
+      # uv manages its own venv (the runner's /usr Python is externally managed, PEP 668)
+      - run: uv run --python ${{ matrix.python-version }} --extra dev pytest -q
