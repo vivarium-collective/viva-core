@@ -9,8 +9,10 @@ from viva_core import executor as ex
 @pytest.fixture(autouse=True)
 def _restore():
     prev = ex.set_executor(None)
+    prevd = ex.set_default_executor(None)
     yield
     ex.set_executor(prev)
+    ex.set_default_executor(prevd)
 
 
 class _Fake:
@@ -49,3 +51,25 @@ def test_set_returns_previous_for_restore():
 def test_protocol_is_runtime_checkable():
     assert isinstance(_Fake(), ex.Executor)
     assert not isinstance(object(), ex.Executor)
+
+
+def test_default_executor_is_used_when_no_context_binding():
+    f = _Fake()
+    assert ex.set_default_executor(f) is None
+    assert ex.has_executor()
+    assert ex.current() is f
+
+
+def test_context_binding_takes_precedence_over_default():
+    default, override = _Fake(), _Fake()
+    ex.set_default_executor(default)
+    ex.set_executor(override)
+    assert ex.current() is override
+    ex.set_executor(None)          # clear the context override
+    assert ex.current() is default  # falls back to the process default
+
+
+def test_unbound_with_no_default_raises():
+    assert not ex.has_executor()
+    with pytest.raises(ex.ExecutorUnavailable):
+        ex.current()

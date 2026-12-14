@@ -42,32 +42,47 @@ class Executor(Protocol):
     def rerun(self, workspace: Any, run_id: str, **kwargs: Any) -> "tuple[dict, int]": ...
 
 
-# A contextvar (the same pattern as _root's workspace root): one executor per host process, set
-# once at startup, overridable per-test.
+# A per-context override (the _root contextvar pattern), used for tests and any per-request
+# binding; and a process-wide default the host registers once. A set contextvar wins over
+# the default, so a test can shadow the host executor for one context.
 _current: "contextvars.ContextVar[Executor | None]" = contextvars.ContextVar(
     "viva_core_executor", default=None
 )
+_default: "Executor | None" = None
 
 
 def set_executor(executor: "Executor | None") -> "Optional[Executor]":
-    """Bind the current executor (the host calls this once at startup). Returns the previous
-    executor so a test can restore it; pass ``None`` to clear."""
+    """Bind a context-scoped executor, overriding the process default. Returns the previous
+    context executor so a test can restore it; pass ``None`` to clear the override."""
     prev = _current.get()
     _current.set(executor)
     return prev
 
 
+def set_default_executor(executor: "Executor | None") -> "Optional[Executor]":
+    """Register the process-wide default executor — the host's single executor, set once when
+    the host is imported (vivarium-workbench: LocalExecutor; viva-mcp: ComposeExecutor). A
+    context-scoped :func:`set_executor` still takes precedence. Returns the previous default."""
+    global _default
+    prev = _default
+    _default = executor
+    return prev
+
+
 def current() -> "Executor":
-    """The bound executor, or raise :class:`ExecutorUnavailable` if the host bound none."""
+    """The context executor if one is bound, else the process default, else raise
+    :class:`ExecutorUnavailable`."""
     ex = _current.get()
     if ex is None:
+        ex = _default
+    if ex is None:
         raise ExecutorUnavailable(
-            "no executor bound — the host (vivarium-workbench / viva-mcp) must call "
-            "viva_core.executor.set_executor(...) at startup"
+            "no executor available — the host (vivarium-workbench / viva-mcp) must register one "
+            "via viva_core.executor.set_default_executor(...) at import, or set_executor(...) per context"
         )
     return ex
 
 
 def has_executor() -> bool:
-    """Whether an executor is bound (for callers that degrade gracefully instead of raising)."""
-    return _current.get() is not None
+    """Whether any executor (context override or process default) is available."""
+    return _current.get() is not None or _default is not None
