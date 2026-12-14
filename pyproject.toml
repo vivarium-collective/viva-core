@@ -17,7 +17,9 @@ keywords = ["vivarium", "process-bigraph", "bigraph-schema", "mcp", "systems-bio
 # viva-emitters — added per migrated module, NOT eagerly, so the package stays
 # installable at each slice. The first migrated module (study_sections) is pure
 # data with no third-party deps.
-dependencies = []
+dependencies = [
+    "pyyaml",  # yaml_io
+]
 
 [project.optional-dependencies]
 # The MCP server adapter (added when the connector migrates in — E1 later slices).

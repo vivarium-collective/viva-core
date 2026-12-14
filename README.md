@@ -29,10 +29,15 @@ what moves vs stays, the migration mechanics, and the phasing. Modules migrate i
 one slice at a time; dependencies are added per migrated module so the package stays
 installable at every step.
 
-**Migrated so far:**
+**Migrated so far** (E1a — leaf modules, zero internal lib deps):
 - `viva_core.study_sections` — the Study-view Section registry (one source of truth
   for the sections a study is shown in, across the SPA, published bundles, the
   Claude-artifact browsers, and the connector tools).
+- `viva_core.atomic_io` — all-or-nothing file writes.
+- `viva_core.yaml_io` — YAML load/round-trip with a parse-scope context.
+- `viva_core.env_fingerprint` — the simulator-environment fingerprint (`compute_env` /
+  `env_id`) that stamps and compares saved runs for reproducibility.
+- `viva_core.curated_modules` — the curated-module registry.
 
 ## Develop
 
