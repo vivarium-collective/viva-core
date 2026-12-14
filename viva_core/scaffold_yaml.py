@@ -399,6 +399,7 @@ def v2_investigation_scaffold(
     *,
     title: str | None = None,
     overview: str | None = None,
+    question: str | None = None,
     parent_studies: list[str] | None = None,
     created: str | None = None,
 ) -> str:
@@ -412,6 +413,8 @@ def v2_investigation_scaffold(
     Args:
         name: investigation slug (matches the enclosing directory name).
         title: human-readable title (defaults to "<name> (untitled)").
+        question: optional overarching research question; written as a live
+            top-level ``question:`` block when given (the discovery engine reads it).
         overview: optional initial `description:` text (legacy v1 field;
             v2 prefers `biological_story` + `lead`).
         parent_studies: optional list of study slugs to pre-populate
@@ -427,6 +430,11 @@ def v2_investigation_scaffold(
         ) + "\n"
     else:
         studies_block = "studies: []\n"
+    if question and question.strip():
+        _q = "\n".join("  " + ln for ln in question.strip().splitlines())
+        question_block = f"question: |\n{_q}\n\n"
+    else:
+        question_block = ""
     description_block = ""
     if overview:
         description_block = f"description: |\n  {overview}\n"
@@ -457,7 +465,7 @@ title: "{title}"
 created: '{created}'
 status: planning
 
-# runtime — execution defaults inherited by this investigation's studies.
+{question_block}# runtime — execution defaults inherited by this investigation's studies.
 # default_emitter is the persistence backend every run uses so its trajectory
 # is recorded (not just a summary). sqlite is the portable default; xarray
 # suits large ensembles. A per-study runtime.emitter overrides this.
