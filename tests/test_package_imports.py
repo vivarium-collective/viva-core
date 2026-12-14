@@ -27,6 +27,8 @@ MIGRATED = [
     # Dep batch — needs the framework deps (discovery-engine / bigraph-schema / process-bigraph)
     "gate_rigor", "study_seed", "readout_validation", "imports",
     "cycle_proposals_compat", "discovery_surface",
+    # E1c phase 2 — executor-seam tier (modules freed by the executor seam move here)
+    "frozen",
 ]
 
 
