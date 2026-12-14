@@ -29,6 +29,8 @@ what moves vs stays, the migration mechanics, and the phasing. Modules migrate i
 one slice at a time; dependencies are added per migrated module so the package stays
 installable at every step.
 
+**The executor seam** (`viva_core.executor`) — the one place viva-core reaches the host's run-execution layer (an `Executor` protocol the host binds once; LocalExecutor in the workbench, ComposeExecutor in viva-mcp). See `docs/executor-seam.md`.
+
 **Migrated so far** (E1a — leaf modules, zero internal lib deps):
 - `viva_core.study_sections` — the Study-view Section registry (one source of truth
   for the sections a study is shown in, across the SPA, published bundles, the
