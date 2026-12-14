@@ -43,6 +43,10 @@ installable at every step.
 - `viva_core.refusal` — the refusal/decline record.
 - `viva_core.path_safety` — the workspace-containment guard (`plain_name`,
   `resolve_inside`) that keeps request-derived names + file refs inside the workspace.
+- `viva_core.result_fingerprint`, `agents0`-backed run-result identity.
+- `viva_core.study_derivations` — study-derived fields (needs `viva-workspace`).
+- `viva_core.investigation_members`, `run_log`, `environments`, `scaffold_yaml` —
+  investigation membership, run logging, environment records, scaffold YAML shapes.
 
 ## Develop
 

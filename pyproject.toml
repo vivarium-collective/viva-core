@@ -19,6 +19,7 @@ keywords = ["vivarium", "process-bigraph", "bigraph-schema", "mcp", "systems-bio
 # data with no third-party deps.
 dependencies = [
     "pyyaml",  # yaml_io
+    "viva-workspace>=0.2.0",  # study_derivations
 ]
 
 [project.optional-dependencies]

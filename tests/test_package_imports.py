@@ -1,0 +1,31 @@
+"""Guard: every migrated viva_core module imports cleanly (no residual
+vivarium_workbench dependency, no missing third-party dep). As modules land in
+E1a/E1b/E1c, add them here — a failure means a module was moved without its deps."""
+from __future__ import annotations
+
+import importlib
+
+MIGRATED = [
+    # E1a leaves
+    "study_sections", "atomic_io", "yaml_io", "env_fingerprint", "curated_modules",
+    "errors", "agents0", "refusal", "path_safety",
+    "result_fingerprint", "study_derivations", "investigation_members", "run_log",
+    "environments", "scaffold_yaml",
+]
+
+
+def test_every_migrated_module_imports():
+    for name in MIGRATED:
+        importlib.import_module(f"viva_core.{name}")
+
+
+def test_no_module_imports_vivarium_workbench():
+    import pathlib
+    pkg = pathlib.Path(__file__).resolve().parent.parent / "viva_core"
+    offenders = []
+    for f in pkg.glob("*.py"):
+        for line in f.read_text().splitlines():
+            s = line.strip()
+            if s.startswith(("import vivarium_workbench", "from vivarium_workbench")):
+                offenders.append(f"{f.name}: {s}")
+    assert not offenders, "viva_core must not depend back on vivarium_workbench:\n" + "\n".join(offenders)
