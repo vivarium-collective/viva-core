@@ -1,0 +1,21 @@
+name: release
+# Publish viva-core to PyPI on a version tag, via PyPI Trusted Publishing (OIDC) —
+# no API token stored anywhere. One-time PyPI setup by the account owner:
+#   PyPI → viva-core → Publishing → add a "pending" trusted publisher:
+#     owner: vivarium-collective, repo: viva-core, workflow: release.yml, environment: pypi
+# (a pending publisher can be created BEFORE the project exists, so the first tag
+#  creates the project). Then push a tag: git tag v0.0.1 && git push origin v0.0.1
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write  # OIDC token for trusted publishing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv build
+      - uses: pypa/gh-action-pypi-publish@release/v1
