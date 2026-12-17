@@ -94,6 +94,11 @@ def redirecting(tmp_path, monkeypatch):
     (tmp_path / "redirect-reqs.txt").write_text(f"viva-munk @ {DEAD_WHEEL}\n")
     monkeypatch.chdir(ws)
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    # a user-level uv.toml too: the empty working directory does not stop that one
+    user_cfg = tmp_path / "xdg" / "uv"
+    user_cfg.mkdir(parents=True)
+    (user_cfg / "uv.toml").write_text(f'index-url = "{DEAD_INDEX}"\n')
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
     monkeypatch.setenv("UV_CACHE_DIR", str(tmp_path / "uv-cache"))
     monkeypatch.delenv("VIRTUAL_ENV", raising=False)
     for v in INDEX_VARS:
@@ -148,5 +153,19 @@ def test_control_the_command_alone_still_reads_uv_env(redirecting, monkeypatch, 
     proc = subprocess.run(
         cm.install_command(mods, sys.executable) + ["--dry-run"],
         cwd=redirecting, env=dict(os.environ), capture_output=True, text=True, timeout=300,
+    )
+    assert "127.0.0.1" in proc.stdout + proc.stderr
+
+
+def test_control_a_user_level_config_redirects_plain_uv(redirecting, tmp_path, monkeypatch):
+    # Proves --no-config is load-bearing beyond the working directory: from an empty
+    # directory, with no uv variables, plain uv still reads the user-level uv.toml.
+    for v in INDEX_VARS + FILE_VARS:
+        monkeypatch.delenv(v)
+    neutral = tmp_path / "neutral"
+    neutral.mkdir()
+    proc = subprocess.run(
+        ["uv", "pip", "install", "--dry-run", "--python", sys.executable, "viva-munk"],
+        cwd=neutral, env=dict(os.environ), capture_output=True, text=True, timeout=300,
     )
     assert "127.0.0.1" in proc.stdout + proc.stderr
