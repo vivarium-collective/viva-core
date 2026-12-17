@@ -39,7 +39,7 @@ installable at every step.
 - `viva_core.yaml_io` — YAML load/round-trip with a parse-scope context.
 - `viva_core.env_fingerprint` — the simulator-environment fingerprint (`compute_env` /
   `env_id`) that stamps and compares saved runs for reproducibility.
-- `viva_core.curated_modules` — the curated-module registry.
+- `viva_core.curated_modules` — the curated-module registry and its pinned, PyPI-only installer.
 - `viva_core.errors` — the `APIError` family.
 - `viva_core.agents0` — composite store-nesting helper.
 - `viva_core.refusal` — the refusal/decline record.
