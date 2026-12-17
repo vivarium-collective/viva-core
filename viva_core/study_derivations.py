@@ -52,6 +52,37 @@ def verdict(spec: dict) -> str:
     return GATE_TO_VERDICT.get(ge.get("result") or spec.get("gate_status"), "")
 
 
+def _expected_fail_names(spec: dict) -> set:
+    """Names of the study's negative/diagnostic controls (scored by design).
+
+    A control is DESIGNED to fail: its FAIL is the desired behaviour (counts as a
+    pass), and a PASS means it did not discriminate (counts as a failure). Reads
+    the same markers as the verdict/card surfaces via gate_rigor.is_expected_fail
+    (expected_result: fail/failed, classification: diagnostic, control: negative).
+    """
+    try:
+        from viva_core import gate_rigor as _gr
+    except Exception:  # noqa: BLE001
+        return set()
+    tests = (spec.get("behavior_tests") or spec.get("tests")
+             or spec.get("expected_behavior") or [])
+    if not isinstance(tests, list):
+        return set()
+    return {str(t.get("name") or "") for t in tests
+            if isinstance(t, dict) and _gr.is_expected_fail(t)}
+
+
+def _effective_result(result: str, is_control: bool) -> str:
+    """Design-aware result: a control's FAIL↔PASS is swapped; others unchanged."""
+    res = str(result or "").strip().upper()
+    if is_control:
+        if res == "FAIL":
+            return "PASS"
+        if res == "PASS":
+            return "FAIL"
+    return res
+
+
 def latest_outcomes(spec: dict) -> dict:
     """The outcomes the "Result" strip renders — resolved the SAME way the rest
     of the page (gate summary / behavior-test list / verdict) resolves "which
@@ -100,8 +131,12 @@ def run_derived_verdict(spec: dict) -> dict:
 
     counts = {"PASS": 0, "FAIL": 0, "SKIP": 0, "PARTIAL": 0}
     if isinstance(outcomes, dict):
-        for o in outcomes.values():
-            res = str((o or {}).get("result", "")).strip().upper() if isinstance(o, dict) else ""
+        controls = _expected_fail_names(spec)
+        for name, o in outcomes.items():
+            raw = str((o or {}).get("result", "")).strip().upper() if isinstance(o, dict) else ""
+            # Score controls by design: a control that FAILED behaved (counts
+            # PASS), one that PASSED did not discriminate (counts FAIL). (#2092)
+            res = _effective_result(raw, name in controls)
             if res in counts:
                 counts[res] += 1
 
@@ -160,17 +195,25 @@ def _run_age_seconds(run: dict | None) -> float | None:
 
 
 def key_metrics(spec: dict) -> list[dict]:
-    """Behavior-test outcomes as metric chips (PASS/FAIL + the observed value)."""
+    """Behavior-test outcomes as metric chips (PASS/FAIL + the observed value).
+
+    Control-aware (#2092): a negative/diagnostic control that FAILED as designed
+    gets a green (pass) chip, and one that PASSED (no contrast) a red (fail) chip,
+    so a study whose controls behave isn't dotted with false-red chips. The chip
+    ``value`` keeps the raw result when there's no observed value.
+    """
     metrics = []
+    controls = _expected_fail_names(spec)
     for name, o in latest_outcomes(spec).items():
         if not isinstance(o, dict):
             continue
         res = str(o.get("result", "")).upper()
         observed = o.get("observed")
+        eff = _effective_result(res, name in controls)
         metrics.append({
             "label": name,
             "value": observed if observed is not None else res,
-            "status": "pass" if res == "PASS" else ("fail" if res == "FAIL" else "warn"),
+            "status": "pass" if eff == "PASS" else ("fail" if eff == "FAIL" else "warn"),
         })
     return metrics
 
