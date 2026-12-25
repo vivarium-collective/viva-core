@@ -61,3 +61,7 @@ installable at every step.
 pip install -e '.[dev]'
 pytest
 ```
+
+## Connector convergence: recorded investigations and native plan execution
+
+See [docs/connector-convergence.md](docs/connector-convergence.md) for the shared recorded-evidence contract, capability report, and optional canonical experiment-plan extension of the executor seam. The remaining live connector migration still follows E1–E3; this slice does not replace compose-api or the Discovery Engine's scientific operations.
