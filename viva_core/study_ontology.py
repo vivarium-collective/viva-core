@@ -97,10 +97,17 @@ def derive_execution_status(spec: dict, node_status: str = "", runs=None) -> str
     ``runs`` (optional run rows from runs.db / study.yaml) makes the result
     run-aware: a weak/absent authored simulation/evaluation axis defers to the
     run-derived one, so a study with a completed run reads ``completed`` without
-    an authored axis. Authored values the human set still win.
+    an authored axis.
+
+    A MEANINGFUL authored value the human set still wins. But an authored value
+    in WEAK_AXIS_VALUES (notably a scaffold-time ``execution_status: planned``)
+    carries no information — it must NOT short-circuit the run/findings/gate
+    evidence below, or a study that has actually run keeps reading "Planned"
+    forever. Such a weak value defers to the evidence and is only used as the
+    fallback when no evidence says otherwise.
     """
     ex = str(spec.get("execution_status") or "").strip().lower()
-    if ex in EXEC_VALUES:
+    if ex in EXEC_VALUES and ex not in WEAK_AXIS_VALUES:
         return ex
     run_ran = False
     if runs:
